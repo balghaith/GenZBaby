@@ -15,7 +15,7 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        BlogFeedView()
+        LoginSignUpView()
     }
 }
 #Preview {
