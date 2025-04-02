@@ -23,18 +23,19 @@ struct Registration: App {
 
 struct LoginSignUpView: View {
     @State private var notice: String = ""
+    @State private var navigate = false
     @AppStorage("user.email") private var email: String = ""
     @AppStorage("user.password") private var password: String = ""
     @State private var isError = false
     @AppStorage("isloggedin") var loggedin = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 15) {
                 TextField("Email", text: $email)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                 
-                SecureField("Password", text: $password)
+                TextField("Password", text: $password)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                 
                 Text(notice)
@@ -71,6 +72,7 @@ struct LoginSignUpView: View {
                             print("Success!")
                             notice = "Logged In!"
                             loggedin = true
+                           navigate = true
                         }
                     }
                 }
@@ -78,6 +80,19 @@ struct LoginSignUpView: View {
                     NavigationLink(destination: NewUser()) {
                         Text("Don't Have An Account? Sign Up!")
                             .foregroundColor(.blue)
+                    }
+                
+                    .navigationDestination(isPresented: $navigate) {
+                        BlogFeedView()
+                        
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            NavigationLink(destination: BlogFeedView()) {
+                                Text("Skip")
+                                    .foregroundColor(.blue)
+                            }
+                        }
                     }
                 }
                 
@@ -101,7 +116,7 @@ struct LoginSignUpView: View {
     
     struct Home: View {
         var body: some View {
-            Text("Welcome!")
+            BlogFeedView()
         }
     }
 
