@@ -17,13 +17,17 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @main
-struct genzbabyApp: App {
-  @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-  var body: some Scene {
-    WindowGroup {
-      NavigationView {
-        ContentView()
-      }
+struct genzbaby: App {
+    @StateObject var firestoreManager = FirestoreManager()
+
+    init() {
+        FirebaseApp.configure()
     }
-  }
+
+    var body: some Scene {
+        WindowGroup {
+            Login()
+                .environmentObject(firestoreManager)
+        }
+    }
 }

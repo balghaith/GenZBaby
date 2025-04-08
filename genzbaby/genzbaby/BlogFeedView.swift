@@ -6,37 +6,70 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct BlogFeedView: View {
-    @State private var FilterChoice: String? = nil
-    let categories = ["Movies", "TV Shows", "Songs"]
-    let posts = BlogPost.samplePosts
-    
-    var FilteredPosts: [BlogPost] {
-        if let category = FilterChoice {
-            return posts.filter { $0.category == category }
+    @EnvironmentObject var firestoreManager: FirestoreManager
+    @AppStorage("isloggedin") var loggedin: Bool = false
+    @State private var selectedFilters: [String] = []
+
+    var filteredPosts: [BlogPost] {
+        if selectedFilters.isEmpty {
+            return firestoreManager.posts
         } else {
-            return posts
+            return firestoreManager.posts.filter { selectedFilters.contains($0.category) }
         }
     }
+
     var body: some View {
         NavigationView {
-            VStack {
-                FilterView(FilterChoice: $FilterChoice, categories: categories)
+            VStack(spacing: 8) {
+
+                FilterView(selectedFilters: $selectedFilters)
                 
-                List(FilteredPosts) { post in
-                    NavigationLink(destination: BlogPostView (post: post)) {
-                        PostRowView(post: post)
+                if filteredPosts.isEmpty {
+                    Spacer()
+                    Text("No posts found for selected filter(s).")
+                        .foregroundColor(.gray)
+                        .padding()
+                    Spacer()
+                } else {
+                    List(filteredPosts) { post in
+                        NavigationLink(destination: BlogPostView(post: post)) {
+                            PostRowView(post: post)
+                        }
+                    }
+                    .listStyle(PlainListStyle())
+                }
+            }
+            .navigationTitle("Blog Feed")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(action: {
+                        do {
+                            try Auth.auth().signOut()
+                            loggedin = false
+                        } catch {
+                            print("Error signing out: \(error.localizedDescription)")
+                        }
+                    }) {
+                        Image(systemName: "power")
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: CreatePostView()) {
+                        Image(systemName: "plus")
                     }
                 }
             }
-            .navigationTitle("GenZ Baby Blog")
-            .toolbar {
-                NavigationLink("New Post", destination: CreatePostView())
+            .onAppear {
+                firestoreManager.fetchPosts()
             }
         }
     }
 }
+
 #Preview {
     BlogFeedView()
+        .environmentObject(FirestoreManager())
 }

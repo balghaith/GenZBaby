@@ -6,9 +6,10 @@
 //
 
 import Foundation
+import FirebaseFirestore
 
-struct BlogPost: Identifiable, Codable {
-    var id: String = UUID().uuidString
+struct BlogPost: Identifiable {
+    var id: String? = nil
     var title: String
     var content: String
     var category: String

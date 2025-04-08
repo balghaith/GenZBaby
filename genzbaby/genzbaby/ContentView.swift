@@ -10,6 +10,7 @@
 // Google sign in + Delet post + Image upload + Filter search.
 // Let's use this as a checklist just in case we forget
 // UI/UX comes last imo
+// Okay almost everything done. Just some UI/UX and cleaning the code structure up
 
 import SwiftUI
 

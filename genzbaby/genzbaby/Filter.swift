@@ -10,32 +10,48 @@
 import SwiftUI
 
 struct FilterView: View {
-    @Binding var FilterChoice: String?
-    let categories: [String]
-    
+    @Binding var selectedFilters: [String]
+
+    let categories = ["TV Show", "Song", "Movie"]
+
     var body: some View {
-        HStack {
-            Button("All") {
-                FilterChoice = nil
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(FilterChoice == nil ? Color.blue : Color.gray.opacity(0.3))
-
-
-            
-            ForEach(categories, id: \.self) { category in
-                Button(category) {
-                    FilterChoice = category
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                // "All" button
+                Button(action: {
+                    selectedFilters.removeAll()
+                }) {
+                    Text("All")
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 14)
+                        .background(selectedFilters.isEmpty ? Color.blue.opacity(0.8) : Color.gray.opacity(0.2))
+                        .foregroundColor(selectedFilters.isEmpty ? .white : .primary)
+                        .cornerRadius(20)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(FilterChoice == nil ? Color.blue : Color.gray.opacity(0.3))
-                
+
+                // Multi-select buttons
+                ForEach(categories, id: \.self) { category in
+                    Button(action: {
+                        if selectedFilters.contains(category) {
+                            selectedFilters.removeAll { $0 == category }
+                        } else {
+                            selectedFilters.append(category)
+                        }
+                    }) {
+                        Text(category)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 14)
+                            .background(selectedFilters.contains(category) ? Color.blue.opacity(0.8) : Color.gray.opacity(0.2))
+                            .foregroundColor(selectedFilters.contains(category) ? .white : .primary)
+                            .cornerRadius(20)
+                    }
+                }
             }
+            .padding(.horizontal)
         }
-        .padding(.horizontal)
     }
 }
 
 #Preview {
-    FilterView(FilterChoice: .constant(nil), categories: ["Movies", "TV Shows", "Songs"])
+    FilterView(selectedFilters: .constant([]))
 }

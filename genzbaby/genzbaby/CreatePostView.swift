@@ -6,14 +6,13 @@
 //
 
 import SwiftUI
-import PhotosUI
 
 struct CreatePostView: View {
-    @State private var selectedImage: UIImage?
-    @State private var imageItem: PhotosPickerItem?
     @State private var title = ""
     @State private var content = ""
     @State private var selectedCategory = "TV Show"
+    @State private var imageURL = ""
+    @EnvironmentObject var firestoreManager: FirestoreManager
 
     let categories = ["TV Show", "Song", "Movie"]
 
@@ -36,39 +35,29 @@ struct CreatePostView: View {
                 TextEditor(text: $content)
                     .frame(minHeight: 200)
             }
-            
-            Section(header: Text("Image")) {
-                PhotosPicker(
-                    selection: $imageItem,
-                    matching: .images,
-                    photoLibrary: .shared()
-                ) {
-                    if let image = selectedImage {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(height: 200)
-                            .clipped()
-                            .cornerRadius(10)
-                    } else {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 10)
-                                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [5]))
-                                .frame(height: 200)
-                            Text("Tap to select an image")
-                                .foregroundColor(.gray)
-                        }
-                    }
-                }
+
+            Section(header: Text("Image URL")) {
+                TextField("Paste image URL (e.g. from Imgur)", text: $imageURL)
+                    .keyboardType(.URL)
+                    .autocapitalization(.none)
             }
 
-            Button("Submit Post") {
-                print("Test if its in the right category: \(selectedCategory)")
+            Section {
+                Button("Submit Post") {
+                    firestoreManager.addPost(
+                        title: title,
+                        content: content,
+                        category: selectedCategory,
+                        imageURL: imageURL.isEmpty ? nil : imageURL
+                    )
+                }
             }
         }
         .navigationTitle("New Post")
     }
 }
+
 #Preview {
     CreatePostView()
+        .environmentObject(FirestoreManager())
 }
