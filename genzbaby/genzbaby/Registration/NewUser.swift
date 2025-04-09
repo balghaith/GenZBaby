@@ -26,70 +26,92 @@ struct NewUser: View {
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 15) {
-                TextField("First Name", text: $firstname)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+            ZStack {
+                Color("MintBackground").ignoresSafeArea()
                 
-                TextField("Last Name", text: $lastname)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                
-                TextField("Email", text: $email)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                
-                TextField("Password", text: $password)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                
-                Button("Sign Up!") {
-                    if firstname.isEmpty || lastname.isEmpty || email.isEmpty || password.isEmpty {
-                        notice = "Missing Fields"
-                    } else if password.count < 6 {
-                        notice = "Password Must Be Atleast 6 Characters"
-                    } else {
-                        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                        Auth.auth().createUser(withEmail: trimmedEmail, password: password) { result, error in
-                            if let error = error {
-                                let errorCode = AuthErrorCode(rawValue: error._code)
-                                
-                                if errorCode == .emailAlreadyInUse {
-                                    notice = "Email Already in Use"
-                                    isError = true
-                                    return
+                VStack(spacing: 15) {
+                    Text("Create Your Account")
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                    
+                    TextField("First Name", text: $firstname)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        .background(Color.white)
+                        .cornerRadius(10)
+                    
+                    TextField("Last Name", text: $lastname)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        .background(Color.white)
+                        .cornerRadius(10)
+                    
+                    TextField("Email", text: $email)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        .background(Color.white)
+                        .cornerRadius(10)
+                    
+                    TextField("Password", text: $password)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        .background(Color.white)
+                        .cornerRadius(10)
+                    
+                    Button(action: {
+                        if firstname.isEmpty || lastname.isEmpty || email.isEmpty || password.isEmpty {
+                            notice = "Missing Fields"
+                        } else if password.count < 6 {
+                            notice = "Password Must Be Atleast 6 Characters"
+                        } else {
+                            let trimmedEmail = cleanEmail(email)
+                            Auth.auth().createUser(withEmail: trimmedEmail, password: password) { result, error in
+                                if let error = error {
+                                    let errorCode = AuthErrorCode(rawValue: error._code)
+                                    
+                                    if errorCode == .emailAlreadyInUse {
+                                        notice = "Email Already in Use"
+                                        isError = true
+                                        return
+                                    } else {
+                                        notice = "Failed: \(error.localizedDescription)"
+                                    }
                                 } else {
-                                    notice = "Failed: \(error.localizedDescription)"
+                                    UserDefaults.standard.set(firstname, forKey: "user.firstname")
+                                    UserDefaults.standard.set(lastname, forKey: "user.lastname")
+                                    UserDefaults.standard.set(email, forKey: "user.email")
+                                    UserDefaults.standard.set(password, forKey: "user.password")
+                                    
+                                    loggedin = true
+                                    notice = "Success!"
+                                    isError = false
+                                    dismiss()
                                 }
-                            } else {
-                                UserDefaults.standard.set(firstname, forKey: "user.firstname")
-                                UserDefaults.standard.set(lastname, forKey: "user.lastname")
-                                UserDefaults.standard.set(email, forKey: "user.email")
-                                UserDefaults.standard.set(password, forKey: "user.password")
-                                
-                                loggedin = true
-                                notice = "Success!"
-                                isError = false
-                                dismiss()
                             }
-                            
                         }
+                    }) {
+                        Text("Take me to the Year 3000!")
+                            .fontWeight(.semibold)
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 36)
+                            .background(Color("LavenderAccent"))
+                            .foregroundColor(.black)
+                            .clipShape(Capsule())
                     }
+                    
+                    Text(notice)
+                        .foregroundColor(isError ? .red : .green)
+                        .font(.subheadline)
+                    
+                    // Navigation destination remains untouched
+                        .navigationDestination(isPresented: $back) {
+                            LoginSignUpView()
+                        }
                 }
-                Text(notice)
-                    .foregroundColor(isError ? .red : .green)
-                
-                    .navigationDestination(isPresented: $back) {
-                        LoginSignUpView()
-                    }
+                .padding()
             }
-            .padding()
             .navigationDestination(isPresented: $back) {
                 LoginSignUpView()
-                }
             }
         }
     }
-
-
-
-
+}
 #Preview {
     NewUser()
 }

@@ -17,43 +17,85 @@ struct CreatePostView: View {
     let categories = ["TV Show", "Song", "Movie"]
 
     var body: some View {
-        Form {
-            Section(header: Text("Title")) {
-                TextField("Enter title", text: $title)
-            }
+        ZStack {
+            Color("MintBackground").ignoresSafeArea()
 
-            Section(header: Text("Category")) {
-                Picker("Select Category", selection: $selectedCategory) {
-                    ForEach(categories, id: \.self) { category in
-                        Text(category)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // Title
+                    TextField("Post Title", text: $title)
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(10)
+
+                    Text("Category")
+                        .font(.subheadline)
+                        .bold()
+
+                    HStack {
+                        ForEach(categories, id: \.self) { category in
+                            Button(action: {
+                                selectedCategory = category
+                            }) {
+                                Text(category)
+                                    .fontWeight(.semibold)
+                                    .padding(.vertical, 8)
+                                    .padding(.horizontal, 14)
+                                    .background(selectedCategory == category ? Color("LavenderAccent") : Color("BlueAccent"))
+                                    .foregroundColor(.black)
+                                    .clipShape(Capsule())
+                            }
+                        }
                     }
+
+                    Text("Content")
+                        .font(.subheadline)
+                        .bold()
+
+                    TextEditor(text: $content)
+                        .frame(minHeight: 160)
+                        .padding(8)
+                        .background(Color.white)
+                        .cornerRadius(10)
+
+                    Text("Image URL (optional)")
+                        .font(.subheadline)
+                        .bold()
+
+                    TextField("Paste an image URL (e.g. from Imgur)", text: $imageURL)
+                        .keyboardType(.URL)
+                        .autocapitalization(.none)
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(10)
+
+                    Text("Note: You must paste an image URL. Uploaded previews are not saved. This is the past not the future smh * rolls eyes *.")
+                        .font(.footnote)
+                        .foregroundColor(.gray)
+                    
+                    Button(action: {
+                        firestoreManager.addPost(
+                            title: title,
+                            content: content,
+                            category: selectedCategory,
+                            imageURL: imageURL.isEmpty ? nil : imageURL
+                        )
+                    }) {
+                        Text("Submit Post")
+                            .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color("BlueAccent"))
+                            .foregroundColor(.black)
+                            .cornerRadius(12)
+                    }
+                    .padding(.top, 12)
                 }
-                .pickerStyle(.segmented)
-            }
-
-            Section(header: Text("Content")) {
-                TextEditor(text: $content)
-                    .frame(minHeight: 200)
-            }
-
-            Section(header: Text("Image URL")) {
-                TextField("Paste image URL (e.g. from Imgur)", text: $imageURL)
-                    .keyboardType(.URL)
-                    .autocapitalization(.none)
-            }
-
-            Section {
-                Button("Submit Post") {
-                    firestoreManager.addPost(
-                        title: title,
-                        content: content,
-                        category: selectedCategory,
-                        imageURL: imageURL.isEmpty ? nil : imageURL
-                    )
-                }
+                .padding()
             }
         }
         .navigationTitle("New Post")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

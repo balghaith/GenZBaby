@@ -11,17 +11,23 @@ struct PostRowView: View {
     let post: BlogPost
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(post.title)
-                .font(.headline)
-            Text(post.category)
-                .font(.subheadline)
-                .foregroundColor(.gray)
-            Text(post.content.prefix(80) + "...")
-                .font(.body)
-                .lineLimit(2)
+        ZStack {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color("BlueAccent").opacity(0.3))
+                .shadow(radius: 2)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(post.title)
+                    .font(.headline)
+                    .foregroundColor(.black)
+
+                Text(post.category)
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
+            }
+            .padding()
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
     }
 }
 #Preview {
